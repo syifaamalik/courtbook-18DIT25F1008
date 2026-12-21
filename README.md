@@ -1,8 +1,8 @@
 # CourtBook
 
-- Full Name: [Your Full Name]
-- Student Reg. Number: [Your Registration Number]
-- Class: [Your Class]
+- Full Name: [NURUL SYIFAA SYAZWANI BINTI ABD MALIK]
+- Student Reg. Number: [18DIT25F1008]
+- Class: [DIT4C (SW4_G2)]
 
 ## Test accounts
 
