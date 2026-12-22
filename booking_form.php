@@ -103,7 +103,7 @@ if (empty($errors)) {
 
     } catch (\InvalidArgumentException $e) {
         $errors[] = "Ralat Pengiraan: " . $e->getMessage();
-        error_log("[PW1 Error] " . $e->getMassage() . "\n", 3, __DIR__ . '/logs/app.log');
+        error_log("[PW1 Form Error] " . $e->getMessage() . "\n", 3, __DIR__ . '/logs/app.log');
 
     }
 
