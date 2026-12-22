@@ -63,7 +63,9 @@ if ($hoursInt === false || $hoursInt < 1 || $hoursInt > 4) {
 if (empty($formData['start_time'])) {
     $errors[] = "Masa mula tempahan adalah wajib.";
 } else {
-    $startHour = (int) explode(':', $formData['start_time']);
+    $timeParts = explode(':', $formData['start_time']);
+    $startHour = (int) $timeParts[0]; // ambil elemen pertama [0] iaitu jam
+    
     if ($startHour < 8 || ($startHour + ($hoursInt ?: 0)) > 22) {
         $errors[] = "Tempahan hanya dibenarkan antara jam 08:00 hingga 22:00.";
     }
