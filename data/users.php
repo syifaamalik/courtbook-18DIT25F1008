@@ -8,3 +8,30 @@
  * Assessment: Practical Work 1
  * Academic Session: Session II : 2026/2027
  */
+
+//Kata laluan asal untuk ketiga-tiga akaun ujian ini ialah: Password123!
+return [
+    'user1@courtbook.my' => [
+        'id' => 1,
+        'name' => 'Syifaa Malik',
+        'email' =>'user1@courtbook.my',
+        'password' => 'hash disini',
+        'role' => 'user',
+    ],
+
+     'user2@courtbook.my' => [
+        'id' => 2,
+        'name' => 'Dania Abdullah',
+        'email' =>'user2@courtbook.my',
+        'password' => 'hash disini',
+        'role' => 'user',
+    ],
+
+     'user3@courtbook.my' => [
+        'id' => 3,
+        'name' => 'Pentadbir Sistem',
+        'email' =>'admin@courtbook.my',
+        'password' => 'hash disini',
+        'role' => 'admin',
+    ]
+];
