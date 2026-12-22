@@ -47,4 +47,12 @@ return [
         'normalRate'=> 30.00,
         'peakRate'=> 45.00],
 
+    'C06'=> [
+        'id'=> 'C06',
+        'name'=> 'Gelanggang Sepak Takraw',
+        'type'=> 'Sepak Takraw',
+        'normalRate'=> 35.00,
+        'peakRate'=> 50.00],
+
+  
 ];
