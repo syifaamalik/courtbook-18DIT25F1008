@@ -160,13 +160,14 @@ require_once __DIR__ . '/includes/header.php';
         <div class="mb-3">
             <label for="start_time" class="form-label fw-bold">Masa Mula</label>
             <select name="start_time" id="start_time" class="form-select">
-                <?php for ($hour = 8; $hour <= 21; $hour++): ?>
-                   $timeStr = sprintf('%02d:00', $hour); ?>
-                <option value="<?= $timeStr ?>"
-                    <?= ($formData['start_time'] === $timeStr) ? 'selected' : '' ?>>
-                    <?= $timeStr ?> <?= ($hour >= 17) ? '(Kadar Kemuncak)' : '(Kadar Biasa)' ?>
-                </option>
-                <?php endfor; ?>
+                <?php
+                 for ($hour = 8; $hour <= 21; $hour++) {
+                   $timeStr = sprintf('%02d:00', $hour);
+                   $selected = ($formData['start_time'] === $timeStr) ? 'selected' : '';
+                   $rateLabel = ($hour >= 17 ) ? '(Kadar Kemuncak)' : '(Kadar Biasa)';
+                     echo "<option value=\"{$timeStr}\" {$selected}>{$timeStr} {$rateLabel}</option>";
+                 }
+                 ?>
             </select>
         </div>
 

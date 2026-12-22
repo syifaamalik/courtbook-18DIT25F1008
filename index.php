@@ -9,12 +9,12 @@
  * Academic Session: Session II : 2026/2027
  */
 
-required_once __DIR__ ."/includes/config.php";
-require_once __DIR__ ."/src/Booking/FeeCalculator.php";
+require_once __DIR__ .'/includes/config.php';
+require_once __DIR__ .'/src/Booking/FeeCalculator.php';
 
-$title = "Senarai Gelanggang - CourtBook";
-$courts = required __DIR__ ."/data/courts.php";
-$feeCalculator = new\App\Booking\FeeCalculator($courts);
+$title = 'Senarai Gelanggang - CourtBook';
+$courts = require __DIR__ .'/data/courts.php';
+$feeCalculator = new \App\Booking\FeeCalculator($courts);
 
 $testFee = null;
 $errorMessage = null;
@@ -28,7 +28,7 @@ try {
     error_log("[PW1 Error] " . $e->getMessage() ."\n",3, __DIR__. '/logs/app.log');
 }
 
-required_once  __DIR__ .'/includes/header.php';
+require_once  __DIR__ .'/includes/header.php';
 ?>
 
 <div class="row mb-4">
@@ -38,8 +38,8 @@ required_once  __DIR__ .'/includes/header.php';
     </div>
 </div>
 
-<?php if ($errorMassage); ?>
-    <div class="alert alert danger"><?= htmlspecialchars($errorMessage) ?></div>
+<?php if ($errorMessage): ?>
+    <div class="alert alert-danger"><?= htmlspecialchars($errorMessage) ?></div>
 <?php endif; ?>
 
 <!--Alert Pengujian Yuran Untuk Screenshot Q1(a)-->
@@ -78,4 +78,4 @@ required_once  __DIR__ .'/includes/header.php';
 </div>
 
 <?php
-required_once __DIR__ .'/includes/footer.php';
+require_once __DIR__ .'/includes/footer.php';
