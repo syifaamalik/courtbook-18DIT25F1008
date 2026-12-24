@@ -9,9 +9,8 @@
  * Academic Session: Session II : 2026/2027
  */
 
-namespace App\Booking;
 
-use InvalidArgumentException;
+namespace App\Booking;
 
 class FeeCalculator
 {
@@ -22,44 +21,62 @@ class FeeCalculator
         $this->courts = $courts;
     }
 
-    public function calculateBookingFee(string $courtId, string $startTime, int $hours): float
-    {
-        //Untuk validasi gelanggang
+    public function calculateBookingFee(
+        string $courtId,
+        string $startTime,
+        int $hours
+    ): float {
+
         if (!isset($this->courts[$courtId])) {
-            throw new InvalidArgumentException("ID Gelanggang '$courtId' tidak wujud");
+            throw new \InvalidArgumentException(
+                "Invalid court selected."
+            );
         }
 
-        //Untuk validasi bilangan jam (1 hingga 4 jam)
         if ($hours < 1 || $hours > 4) {
-            throw new InvalidArgumentException("Bilangan jam mestilah di antara 1 hingga 4 jam. ");
+            throw new \InvalidArgumentException(
+                "Booking must be between 1 and 4 hours."
+            );
         }
 
-        $startHour = (int)explode(':', $startTime)[0];
-        $endHour = $startHour + $hours;
+        $start = strtotime($startTime);
 
-        //Untuk validasi masa tempahan (8 pagi hingga 10 malam)
-        if ($startHour < 8 || $endHour > 22) {
-            throw new InvalidArgumentException("Tempahan mestilah bermula dari 08:00 dan selesai sebelum 22:00.");
+        if ($start === false) {
+            throw new \InvalidArgumentException(
+                "Invalid start time."
+            );
+        }
+
+        $end = $start + ($hours * 3600);
+
+        if ($start < strtotime('08:00') ||
+            $end > strtotime('22:00')) {
+            throw new \InvalidArgumentException(
+                "Booking must be between 08:00 and 22:00."
+            );
         }
 
         $court = $this->courts[$courtId];
         $totalFee = 0.0;
 
-        //Kira yuran mengikut jam (waktu kemuncak : 17:00 ke atas)
-        for ($hour = $startHour; $hour < $endHour; $hour++) {
-            if ($hour >= 17 && $hour < 22) {
-                $totalFee += (float) $court['peakRate'];
+        for ($i = 0; $i < $hours; $i++) {
+
+            $currentHour = (int) date(
+                'H',
+                $start + ($i * 3600)
+            );
+
+            if ($currentHour >= 17) {
+                $totalFee += $court['peakRate'];
             } else {
-                $totalFee += (float) $court['normalRate'];
+                $totalFee += $court['normalRate'];
             }
         }
 
-        //Diskaun 10% untuk tempahan 3 jam ke atas
         if ($hours >= 3) {
-            $totalFee *= 0.9; // Diskaun 10%
+            $totalFee *= 0.90;
         }
 
-        return round($totalFee, 2); // Untuk bundarkan kepada 2 tempat perpuluhan
-
+        return round($totalFee, 2);
     }
 }

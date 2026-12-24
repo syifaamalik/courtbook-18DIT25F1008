@@ -9,29 +9,24 @@
  * Academic Session: Session II : 2026/2027
  */
 
-//Kata laluan asal untuk ketiga-tiga akaun ujian ini ialah: Password123!
 return [
-    'user1@courtbook.my' => [
-        'id' => 1,
-        'name' => 'Syifaa Malik',
-        'email' =>'user1@courtbook.my',
-        'password' => 'hash disini',
-        'role' => 'user',
+
+    'student1@example.com' => [
+        'name' => 'Student One',
+        'email' => 'student1@example.com',
+        'password' => password_hash('CourtBook123!', PASSWORD_DEFAULT)
     ],
 
-     'user2@courtbook.my' => [
-        'id' => 2,
-        'name' => 'Dania Abdullah',
-        'email' =>'user2@courtbook.my',
-        'password' => 'hash disini',
-        'role' => 'user',
+    'student2@example.com' => [
+        'name' => 'Student Two',
+        'email' => 'student2@example.com',
+        'password' => password_hash('CourtBook456!', PASSWORD_DEFAULT)
     ],
 
-     'user3@courtbook.my' => [
-        'id' => 3,
-        'name' => 'Pentadbir Sistem',
-        'email' =>'admin@courtbook.my',
-        'password' => 'hash disini',
-        'role' => 'admin',
+    'student3@example.com' => [
+        'name' => 'Student Three',
+        'email' => 'student3@example.com',
+        'password' => password_hash('CourtBook789!', PASSWORD_DEFAULT)
     ]
+
 ];

@@ -9,144 +9,153 @@
  * Academic Session: Session II : 2026/2027
  */
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
 require_once __DIR__ . '/includes/config.php';
+require_once __DIR__ . '/includes/auth.php';
 
-$title = 'Troli Tempahan - CourtBook';
-$courts = require __DIR__ . '/data/courts.php';
+if (
+    $_SERVER['REQUEST_METHOD'] === 'POST' &&
+    isset($_POST['removeIndex'])
+) {
 
-// Inisialisasi troli tempahan dalam sesi jika belum wujud
-if (!isset($_SESSION['cart'])) {
-    $_SESSION['cart'] = [];
-}
+    $removeIndex = filter_var(
+        $_POST['removeIndex'],
+        FILTER_VALIDATE_INT
+    );
 
-$statusMessage = null;
-
-// 1.Pengendalian penghapusan item dari troli
-if (isset($_GET['action']) && $_GET['action'] === 'remove' && isset($_GET['id'])) {
-    $removeId = $_GET['id'];
-    foreach ($_SESSION['cart'] as $index => $item) {
-        if ($item['id'] === $removeId) {
-            unset($_SESSION['cart'][$index]);
-            $_SESSION['cart'] = array_values($_SESSION['cart']); // Reindex array
-            $statusMessage = "Item tempahan berjaya dibuang daripada troli.";
-            break;
-        }
+    if (
+        $removeIndex !== false &&
+        isset($_SESSION['cart'][$removeIndex])
+    ) {
+        array_splice($_SESSION['cart'], $removeIndex, 1);
     }
+
+    header('Location: cart.php');
+    exit;
 }
 
-if (isset($_GET['status']) && $_GET['status'] === 'added') {
-    $statusMessage = "Tempatan baharu berjaya ditambah ke dalam troli.";
-}
+$cart = $_SESSION['cart'] ?? [];
 
-// 2. Baca Kuki Gelanggang Pilihan (Preferred Court Cookie)
-$preferredCourtId = $_COOKIE['preferred_court'] ?? null;
-$preferredCourtName = ($preferredCourtId && isset($courts[$preferredCourtId]))
-    ? $courts[$preferredCourtId]['name']
-    : null;
+$totalFee = array_sum(array_column($cart, 'fee'));
 
-
-// 3. Pengiraan jumlah yuran keseluruhan dalam troli
-$grandTotal = 0.0;
-foreach ($_SESSION['cart'] as $item) {
-    $grandTotal += (float)$item['fee'];
-}
+$pageTitle = 'My Booking Cart';
 
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="row mb-4">
-    <div class="col">
-        <h2 class="h3 fw-bold">Troli Tempahan Anda</h2>
-        <p class="text-muted">Senarai gelanggang yang telah dipilih sebelum pembayaran</p>
-    </div>
-</div>
+<?php if (isset($_GET['added'])): ?>
 
-<!-- Notifikasi Mesej Status -->
-<?php if ($statusMessage): ?> 
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        <?= htmlspecialchars($statusMessage) ?>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    <div class="alert alert-success">
+        Booking added successfully.
     </div>
+
 <?php endif; ?>
 
-<!-- Paparan Maklumat Kuki (Q1d) -->
-<?php if ($preferredCourtName): ?>
-    <div class="alert alert-info d-flex align-items-center">
-        <span class="fs-5 me-2"></span>
-        <div>
-            <strong>Gelanggang Kegemaran Anda (Disimpan dalam kuki 30 Hari):</strong><br>
-            <span class="badge bg-primary fs-6"><?= htmlspecialchars($preferredCourtName) ?></span>
-            <small class="text-muted ms-2">(Gelanggang ini akan dipilih secara automatik pada borang tempahan seterusnya)</small>
-    </div>
- </div> 
-<?php endif; ?>
+<?php if (!$cart): ?>
 
-<?php if (empty($_SESSION['cart'])): ?>
-    <div class="card text-center p-5 shadow-sm border-0">
-        <div class="card-body">
-            <h4 class="text-muted">Troli anda masih kosong.</h4>
-            <p class="mb-3">Sila buat tempahan gelanggang terlebih dahulu.</p>
-            <a href="booking_form.php" class="btn btn-primary">Ke Borang Tempahan</a>
-        </div>
+    <div class="alert alert-info">
+        Your cart is empty.
+        <a href="booking_form.php">Make a booking</a>.
     </div>
+
 <?php else: ?>
-    <!--Jadual Troli Tempahan (Untuk SS Q1(D))-->
-    <div class="card shadow-sm border-0" >
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>#</th>
-                            <th>Gelanggang</th>
-                            <th>Kategori</th>
-                            <th>Tarikh</th>
-                            <th>Masa Mula</th>
-                            <th>Tempoh</th>
-                            <th class="text-end">Yuran (RM)</th>
-                            <th class="text-center">Tindakan</th>
-                        </tr>
-                    </thead>
-                </tbody>
 
-                    <?php foreach ($_SESSION['cart'] as $idx => $item): ?>
-                        <tr>
-                            <td><?= $idx + 1 ?></td>
-                            <td class="fw-bold"><?= htmlspecialchars($item['court_name']) ?></td>
-                            <td><span class="badge bg-secondary"><?= htmlspecialchars($item['court_type']) ?></span></td>
-                            <td><?= htmlspecialchars($item['booking_date']) ?></td>
-                            <td><?= htmlspecialchars($item['start_time']) ?></td>
-                            <td><?= htmlspecialchars($item['hours']) ?> Jam</td>
-                            <td class="text-end font-monospace fw-bold">RM <?= number_format($item['fee'], 2) ?></td>
-                            <td class="text-center">
-                                <a href="cart.php?action=remove&id=<?= urlencode($item['id']) ?>"
+    <div class="table-responsive">
+
+        <table class="table table-bordered align-middle">
+
+            <thead class="table-light">
+
+                <tr>
+                    <th>#</th>
+                    <th>Court</th>
+                    <th>Date</th>
+                    <th>Start</th>
+                    <th>Hours</th>
+                    <th>Fee</th>
+                    <th>Action</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <?php foreach ($cart as $index => $booking): ?>
+
+                    <tr>
+
+                        <td><?= $index + 1 ?></td>
+
+                        <td>
+                            <?= htmlspecialchars($booking['courtName']) ?>
+                        </td>
+
+                        <td>
+                            <?= htmlspecialchars($booking['bookingDate']) ?>
+                        </td>
+
+                        <td>
+                            <?= htmlspecialchars($booking['startTime']) ?>
+                        </td>
+
+                        <td>
+                            <?= (int) $booking['hours'] ?>
+                        </td>
+
+                        <td>
+                            RM<?= number_format((float) $booking['fee'], 2) ?>
+                        </td>
+
+                        <td>
+
+                            <form method="post">
+
+                                <input
+                                    type="hidden"
+                                    name="removeIndex"
+                                    value="<?= $index ?>"
+                                >
+
+                                <button
                                     class="btn btn-sm btn-outline-danger"
-                                    onClick="return confirm('Adakah anda pasti mahu memadam tempahan ini ?');">Padam</a>
-                            </td>
-                        </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                    <tfoot class="table-light">
-                        <tr>
-                            <td colspan="6" class="text-end fw-bold fs-5">Jumlah Keseluruhan (Grand Total):</td>
-                            <td class="text-end font-monospace fw-bold fs-5 text-success">RM <?= number_format($grandTotal, 2) ?></td>
-                            <td></td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
-        </div> 
+                                    type="submit"
+                                >
+                                    Remove
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                <?php endforeach; ?>
+
+            </tbody>
+
+            <tfoot>
+
+                <tr>
+
+                    <th colspan="5" class="text-end">
+                        Total fee
+                    </th>
+
+                    <th colspan="2">
+                        RM<?= number_format((float) $totalFee, 2) ?>
+                    </th>
+
+                </tr>
+
+            </tfoot>
+
+        </table>
+
     </div>
 
-    <div class="d-flex justify-content-between mt-4">
-        <a href="booking_form.php" class="btn btn-outline-primary">+ Tambah Tempahan Lain</a>
-        <a href="#" class="btn btn-success btn-lg px-4 fw-bold">Teruskan ke Pembayaran</a>
-    </div>
 <?php endif; ?>
 
-<?php
-require_once __DIR__ .'/includes/footer.php';
+<a class="btn btn-primary" href="booking_form.php">
+    Add another booking
+</a>
+
+<?php require_once __DIR__ . '/includes/footer.php'; ?>
