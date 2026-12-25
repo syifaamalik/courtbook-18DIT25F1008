@@ -14,19 +14,19 @@ return [
     'student1@example.com' => [
         'name' => 'Student One',
         'email' => 'student1@example.com',
-        'password' => password_hash('CourtBook123!', PASSWORD_DEFAULT)
+        'password' => password_hash('Booking123!', PASSWORD_DEFAULT)
     ],
 
     'student2@example.com' => [
         'name' => 'Student Two',
         'email' => 'student2@example.com',
-        'password' => password_hash('CourtBook456!', PASSWORD_DEFAULT)
+        'password' => password_hash('Booking456!', PASSWORD_DEFAULT)
     ],
 
     'student3@example.com' => [
         'name' => 'Student Three',
         'email' => 'student3@example.com',
-        'password' => password_hash('CourtBook789!', PASSWORD_DEFAULT)
+        'password' => password_hash('Booking789!', PASSWORD_DEFAULT)
     ]
 
 ];
