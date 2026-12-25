@@ -86,6 +86,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 (int) $validHours
             );
 
+            $startHour = (int) substr($startTime, 0, 2);
+                $subtotal = 0.0;
+
+                for (
+                    $hour = $startHour;
+                      $hour < $startHour + (int) $validHours;
+                        $hour++
+                    ) {
+        
+                    if ($hour >= 17) {
+                    $subtotal += $courts[$courtId]['peakRate'];
+                    } else {
+        
+                    $subtotal += $courts[$courtId]['normalRate'];
+                 }
+                }
+
+                    $discount = (int) $validHours >= 3
+                     ? round($subtotal * 0.10, 2)
+                     : 0.00;
+
             $_SESSION['cart'] = $_SESSION['cart'] ?? [];
 
             $_SESSION['cart'][] = [
@@ -94,6 +115,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'bookingDate' => $bookingDate,
                 'startTime' => $startTime,
                 'hours' => (int) $validHours,
+                'subtotal' => $subtotal,
+                'discount' => $discount,
                 'fee' => $fee
             ];
 

@@ -1,3 +1,4 @@
+
 <?php
 /*
  * Full Name: [NURUL SYIFAA SYAZWANI BINTI ABD MALIK]
@@ -12,11 +13,12 @@
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/auth.php';
 
+$courts = require __DIR__ . '/data/courts.php';
+
 if (
     $_SERVER['REQUEST_METHOD'] === 'POST' &&
     isset($_POST['removeIndex'])
 ) {
-
     $removeIndex = filter_var(
         $_POST['removeIndex'],
         FILTER_VALIDATE_INT
@@ -43,11 +45,9 @@ require_once __DIR__ . '/includes/header.php';
 ?>
 
 <?php if (isset($_GET['added'])): ?>
-
     <div class="alert alert-success">
         Booking added successfully.
     </div>
-
 <?php endif; ?>
 
 <?php if (!$cart): ?>
@@ -59,103 +59,171 @@ require_once __DIR__ . '/includes/header.php';
 
 <?php else: ?>
 
-    <div class="table-responsive">
+    <h4 class="mb-3">My Booking Cart</h4>
 
-        <table class="table table-bordered align-middle">
+    <?php foreach ($cart as $index => $booking): ?>
 
-            <thead class="table-light">
+        <?php
+        $courtId = $booking['courtId'];
+        $court = $courts[$courtId];
 
-                <tr>
-                    <th>#</th>
-                    <th>Court</th>
-                    <th>Date</th>
-                    <th>Start</th>
-                    <th>Hours</th>
-                    <th>Fee</th>
-                    <th>Action</th>
-                </tr>
+        $startHour = (int) substr($booking['startTime'], 0, 2);
+        $hours = (int) $booking['hours'];
+        $hourlySubtotal = 0;
+        ?>
 
-            </thead>
+        <div class="card mb-4 shadow-sm">
 
-            <tbody>
+            <div class="card-header bg-primary text-white">
+                <strong>
+                    Booking <?= $index + 1 ?>:
+                    <?= htmlspecialchars($booking['courtName']) ?>
+                </strong>
+            </div>
 
-                <?php foreach ($cart as $index => $booking): ?>
+            <div class="card-body">
 
-                    <tr>
+                <p>
+                    <strong>Date:</strong>
+                    <?= htmlspecialchars($booking['bookingDate']) ?>
+                </p>
 
-                        <td><?= $index + 1 ?></td>
+                <p>
+                    <strong>Start Time:</strong>
+                    <?= htmlspecialchars($booking['startTime']) ?>
+                </p>
 
-                        <td>
-                            <?= htmlspecialchars($booking['courtName']) ?>
-                        </td>
+                <p>
+                    <strong>Duration:</strong>
+                    <?= $hours ?> hours
+                </p>
 
-                        <td>
-                            <?= htmlspecialchars($booking['bookingDate']) ?>
-                        </td>
+                <h6 class="mt-3">Hourly Fee Breakdown</h6>
 
-                        <td>
-                            <?= htmlspecialchars($booking['startTime']) ?>
-                        </td>
+                <table class="table table-sm table-bordered">
 
-                        <td>
-                            <?= (int) $booking['hours'] ?>
-                        </td>
+                    <thead class="table-light">
+                        <tr>
+                            <th>Time</th>
+                            <th>Rate Type</th>
+                            <th>Fee</th>
+                        </tr>
+                    </thead>
 
-                        <td>
-                            RM<?= number_format((float) $booking['fee'], 2) ?>
-                        </td>
+                    <tbody>
 
-                        <td>
+                        <?php for ($hour = $startHour; $hour < $startHour + $hours; $hour++): ?>
 
-                            <form method="post">
+                            <?php
+                            $isPeak = $hour >= 17;
+                            $rate = $isPeak
+                                ? $court['peakRate']
+                                : $court['normalRate'];
 
-                                <input
-                                    type="hidden"
-                                    name="removeIndex"
-                                    value="<?= $index ?>"
-                                >
+                            $hourlySubtotal += $rate;
+                            ?>
 
-                                <button
-                                    class="btn btn-sm btn-outline-danger"
-                                    type="submit"
-                                >
-                                    Remove
-                                </button>
+                            <tr>
+                                <td>
+                                    <?= sprintf('%02d:00 - %02d:00', $hour, $hour + 1) ?>
+                                </td>
 
-                            </form>
+                                <td>
+                                    <?= $isPeak ? 'Peak Rate' : 'Normal Rate' ?>
+                                </td>
 
-                        </td>
+                                <td>
+                                    RM<?= number_format($rate, 2) ?>
+                                </td>
+                            </tr>
 
-                    </tr>
+                        <?php endfor; ?>
 
-                <?php endforeach; ?>
+                    </tbody>
+                </table>
 
-            </tbody>
+                <?php
+                $discount = (float) ($booking['discount'] ?? 0);
+                $subtotal = (float) ($booking['subtotal'] ?? $hourlySubtotal);
+                $fee = (float) $booking['fee'];
+                ?>
 
-            <tfoot>
+                <div class="border rounded p-3 bg-light">
 
-                <tr>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal:</span>
+                        <strong>
+                            RM<?= number_format($subtotal, 2) ?>
+                        </strong>
+                    </div>
 
-                    <th colspan="5" class="text-end">
-                        Total fee
-                    </th>
+                    <?php if ($discount > 0): ?>
 
-                    <th colspan="2">
-                        RM<?= number_format((float) $totalFee, 2) ?>
-                    </th>
+                        <div class="d-flex justify-content-between text-success mb-2">
+                            <span>Long Booking Discount (10%):</span>
+                            <strong>
+                                -RM<?= number_format($discount, 2) ?>
+                            </strong>
+                        </div>
 
-                </tr>
+                        <div class="alert alert-success py-2">
+                            You saved RM<?= number_format($discount, 2) ?>!
+                            A 10% discount has been applied for bookings of 3 hours or more.
+                        </div>
 
-            </tfoot>
+                    <?php endif; ?>
 
-        </table>
+                    <hr>
 
+                    <div class="d-flex justify-content-between">
+                        <strong>Total Fee:</strong>
+                        <strong class="text-primary fs-5">
+                            RM<?= number_format($fee, 2) ?>
+                        </strong>
+                    </div>
+
+                </div>
+
+                <form method="post" class="mt-3">
+
+                    <input
+                        type="hidden"
+                        name="removeIndex"
+                        value="<?= $index ?>"
+                    >
+
+                    <button
+                        class="btn btn-outline-danger btn-sm"
+                        type="submit"
+                    >
+                        Remove Booking
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+
+    <?php endforeach; ?>
+
+    <div class="card bg-dark text-white mb-3">
+
+        <div class="card-body d-flex justify-content-between">
+
+            <strong>Grand Total:</strong>
+
+            <strong class="fs-4">
+                RM<?= number_format((float) $totalFee, 2) ?>
+            </strong>
+
+        </div>
     </div>
 
 <?php endif; ?>
 
-<a class="btn btn-primary" href="booking_form.php">
-    Add another booking
+<a class="btn btn-primary mb-3" href="booking_form.php">
+    Add Another Booking
 </a>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
+
